@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ "Edit Expense" if expense else "Add Expense" }}</h1>
+    <p class="subtitle">{{ "Update the details below." if expense else "Record a new expense." }}</p>
+  </div>
+</div>
+
+<div class="card">
+  <form method="post">
+    <div class="form-grid">
+      <div class="field">
+        <label for="expense_date">Date</label>
+        <input type="date" id="expense_date" name="expense_date" required
+               value="{{ expense.expense_date if expense else '' }}">
+      </div>
+
+      <div class="field">
+        <label for="amount">Amount ($)</label>
+        <input type="number" id="amount" name="amount" step="0.01" min="0.01" required placeholder="0.00"
+               value="{{ '%.2f'|format(expense.amount) if expense else '' }}">
+      </div>
+
+      <div class="field full">
+        <label for="description">Description</label>
+        <input type="text" id="description" name="description" placeholder="e.g. Groceries at Walmart"
+               value="{{ expense.description if expense else '' }}">
+      </div>
+
+      <div class="field">
+        <label for="category_id">Category</label>
+        <select id="category_id" name="category_id" required>
+          {% for c in categories %}
+            <option value="{{ c.id }}" {% if expense and expense.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="payment_method_id">Payment Method</label>
+        <select id="payment_method_id" name="payment_method_id" required>
+          {% for p in payment_methods %}
+            <option value="{{ p.id }}" {% if expense and expense.payment_method_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field full">
+        <span class="field-label">Tags</span>
+        <div class="tag-options">
+          {% for t in tags %}
+            <label class="tag-option">
+              <input type="checkbox" name="tag_ids" value="{{ t.id }}" {% if t.id in selected_tags %}checked{% endif %}>
+              <span>{{ t.name }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{{ "Save Changes" if expense else "Add Expense" }}</button>
+      <a class="btn btn-secondary" href="{{ url_for('list_expenses') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

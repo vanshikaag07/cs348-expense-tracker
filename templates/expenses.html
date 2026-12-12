@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Expenses</h1>
+    <p class="subtitle">{{ expenses|length }} expenses &middot; ${{ "{:,.2f}".format(expenses|sum(attribute='amount')) }} total</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('create_expense') }}">+ Add Expense</a>
+</div>
+
+<div class="card table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th><th>Description</th><th>Category</th><th>Payment</th><th>Tags</th>
+        <th class="num">Amount</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in expenses %}
+      <tr>
+        <td class="muted">{{ e.expense_date }}</td>
+        <td>{{ e.description }}</td>
+        <td><span class="pill">{{ e.category }}</span></td>
+        <td class="muted">{{ e.payment_method }}</td>
+        <td>
+          {% if e.tags %}
+            {% for t in e.tags.split(', ') %}<span class="tag">{{ t }}</span>{% endfor %}
+          {% endif %}
+        </td>
+        <td class="num amount">${{ "{:,.2f}".format(e.amount) }}</td>
+        <td>
+          <div class="actions">
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('edit_expense', expense_id=e.id) }}">Edit</a>
+            <form class="inline" method="post" action="{{ url_for('delete_expense', expense_id=e.id) }}"
+                  onsubmit="return confirm('Delete this expense?');">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty">No expenses yet. Add your first one!</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
